@@ -3,7 +3,7 @@ import type { Editing, SectionStyle } from '@/editor/types'
 import type { Media } from '@/payload-types'
 import type { SiteContent } from '../content'
 
-export type SiteProps = { content: SiteContent; editing?: Editing<SiteContent> }
+export type SiteProps = { content: SiteContent; editing?: Editing<SiteContent>; origin?: string }
 type ImageValue = Media | number | null | undefined
 type Binding<T> = (content: SiteContent) => T
 
@@ -61,9 +61,9 @@ export function Block({ id, label, className, props, select, children }: {
   </section>
 }
 
-export function whatsappHref(phone: string | null | undefined, product?: string) {
+export function whatsappHref(phone: string | null | undefined, message?: string) {
   if (!phone || !/^[1-9]\d{7,14}$/.test(phone)) return
-  const text = product ? `?text=${encodeURIComponent(`Hello Pondrich, I'd like to enquire about ${product}.`)}` : ''
+  const text = message ? `?text=${encodeURIComponent(message)}` : ''
   return `https://wa.me/${phone}${text}`
 }
 

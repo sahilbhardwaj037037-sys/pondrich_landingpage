@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    'film-files': FilmFile;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +79,7 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'film-files': FilmFilesSelect<false> | FilmFilesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -186,6 +188,25 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "film-files".
+ */
+export interface FilmFile {
+  id: number;
+  title: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -215,6 +236,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'film-files';
+        value: number | FilmFile;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -325,6 +350,24 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "film-files_select".
+ */
+export interface FilmFilesSelect<T extends boolean = true> {
+  title?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -373,9 +416,6 @@ export interface Website {
     brand: string;
     tagline: string;
     logo?: (number | null) | Media;
-    /**
-     * Enter a site path, a page anchor, or an HTTPS URL.
-     */
     instagram: string;
     homeLabel: string;
     collectionLabel: string;
@@ -385,6 +425,16 @@ export interface Website {
      * Verified business number with country code and digits only. Leave blank to disable.
      */
     whatsapp?: string | null;
+    showWhatsAppOrders?: boolean | null;
+    showInstagramOrders?: boolean | null;
+    /**
+     * Use {productName}. Optional placeholders {productId} and {productUrl} work best on separate lines.
+     */
+    whatsAppTemplate?: string | null;
+    /**
+     * Use {productName}. Optional placeholders {productId} and {productUrl} work best on separate lines.
+     */
+    instagramTemplate?: string | null;
     seoTitle: string;
     seoDescription: string;
     socialImage?: (number | null) | Media;
@@ -472,6 +522,13 @@ export interface Website {
       description: string;
       details?: string | null;
       image?: (number | null) | Media;
+      productId?: string | null;
+      /**
+       * Optional public URL for this product, included in order messages.
+       */
+      productUrl?: string | null;
+      showWhatsApp?: boolean | null;
+      showInstagram?: boolean | null;
       gallery?:
         | {
             image: number | Media;
@@ -479,7 +536,7 @@ export interface Website {
           }[]
         | null;
       /**
-       * Marks the product as a styling concept. Enquiries are disabled for illustration-only products.
+       * Labels the product as a styling concept and asks about similar items in order messages.
        */
       illustrative?: boolean | null;
       id?: string | null;
@@ -534,6 +591,18 @@ export interface Website {
       | {
           caption: string;
           poster?: (number | null) | Media;
+          /**
+           * Choose a source. Existing direct video URLs continue playing without a source selection.
+           */
+          sourceType?: ('upload' | 'instagram' | 'direct') | null;
+          /**
+           * Upload an MP4 or WebM video up to 50 MB.
+           */
+          videoFile?: (number | null) | FilmFile;
+          /**
+           * Use the link to a public Reel or video post with embedding enabled.
+           */
+          instagramUrl?: string | null;
           /**
            * Direct URL of an authorized vertical MP4 or WebM, or a local file path.
            */
@@ -590,6 +659,10 @@ export interface WebsiteSelect<T extends boolean = true> {
         visitLabel?: T;
         motionLabel?: T;
         whatsapp?: T;
+        showWhatsAppOrders?: T;
+        showInstagramOrders?: T;
+        whatsAppTemplate?: T;
+        instagramTemplate?: T;
         seoTitle?: T;
         seoDescription?: T;
         socialImage?: T;
@@ -650,6 +723,10 @@ export interface WebsiteSelect<T extends boolean = true> {
               description?: T;
               details?: T;
               image?: T;
+              productId?: T;
+              productUrl?: T;
+              showWhatsApp?: T;
+              showInstagram?: T;
               gallery?:
                 | T
                 | {
@@ -693,6 +770,9 @@ export interface WebsiteSelect<T extends boolean = true> {
           | {
               caption?: T;
               poster?: T;
+              sourceType?: T;
+              videoFile?: T;
+              instagramUrl?: T;
               video?: T;
               captions?: T;
               externalLink?: T;

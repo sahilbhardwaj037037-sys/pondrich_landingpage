@@ -437,3 +437,35 @@ dialog::backdrop { background: rgb(27 22 18 / .62); }
 @media (prefers-reduced-motion: reduce) {
   .ticker-toggle, .ticker-button { display: none; }
 }
+
+.product-order { margin-block-start: 8px; }
+.product-order-actions { display: flex; gap: 7px; }
+.order-action {
+  display: inline-flex; min-width: 44px; min-height: 44px; padding: 0 9px;
+  gap: 7px; align-items: center; justify-content: center; border: 1px solid var(--line);
+  color: inherit; background: transparent; font-size: .76rem; font-weight: 600;
+}
+.order-action svg { width: 19px; height: 19px; flex-shrink: 0; }
+.order-action:hover:not(:disabled) { background: #e9e0d4; }
+.order-action:disabled { opacity: .55; cursor: default; }
+.quick-view-content .product-order { margin-block-start: 16px; }
+.order-feedback { margin-top: 6px; font-size: .76rem; overflow-wrap: anywhere; }
+.order-feedback p { line-height: 1.45; }
+.order-feedback a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
+.order-feedback textarea { width: 100%; margin-top: 5px; resize: vertical; color: inherit; background: var(--paper); }
+
+.instagram-film { position: absolute; inset: 3px; background: #342820; color: #fff8ee; }
+.instagram-film-poster { position: absolute; inset: 0; display: grid; place-items: center; }
+.instagram-film-poster > span {
+  display: grid; justify-items: center; gap: 10px; padding: 12px; text-align: center;
+  font-family: var(--heading-font); font-size: 1.6rem; line-height: 1.1;
+}
+.instagram-film-play { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); white-space: nowrap; }
+.instagram-film-link {
+  position: absolute; inset: auto 8px 8px; min-height: 44px; display: flex; align-items: center; justify-content: center;
+  gap: 8px; background: #221b17; color: #fff8ec; font-size: .78rem;
+}
+.instagram-film-link svg, .instagram-film-play svg { width: 17px; height: 17px; flex-shrink: 0; }
+.instagram-film-embed { position: absolute; inset: 0 0 60px; overflow: auto; background: var(--paper); color: var(--ink); }
+.instagram-film-embed .instagram-media { width: 100% !important; min-width: 0 !important; max-width: 100% !important; margin: 0 !important; }
+.instagram-film-embed blockquote a { display: inline-block; margin: 14px; text-decoration: underline; }

@@ -36,7 +36,7 @@ function project(fields: Field[], input: unknown, media?: Set<number>): ContentR
     const value = source[field.name]
     if (field.type === 'upload') {
       const id = value == null ? null : uploadID(value)
-      if (typeof id === 'number') media?.add(id)
+      if (typeof id === 'number' && field.relationTo === 'media') media?.add(id)
       output[field.name] = id
     } else if (field.type === 'group') {
       output[field.name] = project(field.fields, value, media)
@@ -58,7 +58,9 @@ function validateFields(fields: Field[], path: string) {
       if (!('name' in field)) throw new Error(`Use a named group in ${path}.`)
       validateFields(field.fields, `${path}.${field.name}`)
     } else if (field.type === 'upload') {
-      if (field.relationTo !== 'media' || field.hasMany) throw new Error(`Use a single Media field in ${path}.`)
+      if (!['media', 'film-files'].includes(String(field.relationTo)) || field.hasMany) {
+        throw new Error(`Use a single registered upload field in ${path}.`)
+      }
     } else if (!['text', 'textarea', 'number', 'email', 'checkbox', 'select'].includes(field.type)) {
       throw new Error(`Unsupported registered field type "${field.type}" in ${path}.`)
     }

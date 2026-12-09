@@ -1,7 +1,8 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { Block, Icon, Photo, imageField, textField, whatsappHref, type SiteProps } from './shared'
+import { Block, Icon, Photo, imageField, textField, type SiteProps } from './shared'
+import { OrderActions } from './OrderActions'
 
 export function Collection(props: SiteProps) {
   const { collection, identity } = props.content
@@ -10,7 +11,7 @@ export function Collection(props: SiteProps) {
   const [photo, setPhoto] = useState(0)
   const product = collection.products[selected]
   const images = product ? [product.image, ...(product.gallery ?? []).map((item) => item.image)].filter(Boolean) : []
-  const enquiry = product && !product.illustrative ? whatsappHref(identity.whatsapp, product.name) : undefined
+  const origin = props.origin ?? 'http://localhost:3002'
   const select = (site: SiteProps['content']) => site.collection
 
   return <Block id="collection" label="Featured collection" props={props} select={select} className="collection">
@@ -46,6 +47,7 @@ export function Collection(props: SiteProps) {
                 <p>{textField(props, 'Product details', selectProduct, 'details', true)}</p>
               </>}
             </div>
+            {!props.editing && <OrderActions identity={identity} product={entry} origin={origin} />}
           </article>
         })}
       </div>
@@ -54,7 +56,7 @@ export function Collection(props: SiteProps) {
     </div>
     {!props.editing && <dialog className="product-dialog" ref={dialog} aria-labelledby="quick-view-title"
       onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close() }}>
-      {product && <div className="quick-view">
+      {product && <div className="quick-view" key={product.id ?? selected}>
         <button type="button" className="icon-button dialog-close" aria-label="Close quick view"
           onClick={() => dialog.current?.close()}><Icon name="close" /></button>
         <div className="quick-view-image"><Photo image={images[photo]} sizes="(min-width: 700px) 380px, 100vw" />
@@ -72,9 +74,7 @@ export function Collection(props: SiteProps) {
           <p>{product.description}</p>
           {product.details && <p>{product.details}</p>}
           {product.illustrative && <p className="demo-note">{collection.illustrativeNote || 'Styling concept'}</p>}
-          {enquiry && <a className="button button-dark" href={enquiry} target="_blank" rel="noreferrer">
-            <Icon name="chat" /> Enquire on WhatsApp
-          </a>}
+          <OrderActions identity={identity} product={product} origin={origin} quickView />
         </div>
       </div>}
     </dialog>}

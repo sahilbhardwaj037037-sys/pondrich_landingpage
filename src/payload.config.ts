@@ -1,11 +1,11 @@
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 import { postgresAdapter } from '@payloadcms/db-postgres'
-import { buildConfig } from 'payload'
+import { buildConfig, type PayloadRequest } from 'payload'
 import sharp from 'sharp'
 import { createMedia } from './cms/engine/media'
 import { Users } from './cms/engine/users'
-import { imageSizeLimit } from './cms/engine/values'
+import { createFilmFiles, filmSizeLimit } from './cms/engine/filmFiles'
 import { website } from './site/schema'
 
 const baseDir = dirname(fileURLToPath(import.meta.url))
@@ -22,6 +22,10 @@ if (!appUrl || new URL(appUrl).origin !== appUrl) {
 }
 if (!databaseURL) throw new Error('Set DATABASE_URL to the PostgreSQL connection string.')
 
+function publication(req: PayloadRequest) {
+  return req.payload.findGlobal({ slug: website.slug, depth: 0, draft: false, overrideAccess: true, req })
+}
+
 export default buildConfig({
   secret,
   serverURL: appUrl,
@@ -33,9 +37,13 @@ export default buildConfig({
   },
   collections: [
     Users,
-    createMedia(async (req) => website.publishedMedia(await req.payload.findGlobal({
-      slug: website.slug, depth: 0, draft: false, overrideAccess: true, req,
-    }))),
+    createMedia(async (req) => website.publishedMedia(await publication(req))),
+    createFilmFiles(async (req) => {
+      const site = await publication(req)
+      if (site._status !== 'published' || !site.motion?.visible) return []
+      return (site.motion.films ?? []).flatMap((film) =>
+        film.sourceType === 'upload' && typeof film.videoFile === 'number' ? [film.videoFile] : [])
+    }),
   ],
   globals: [website.global],
   db: postgresAdapter({
@@ -44,7 +52,7 @@ export default buildConfig({
     migrationDir: resolve(baseDir, 'cms/migrations'),
   }),
   typescript: { outputFile: resolve(baseDir, 'payload-types.ts') },
-  upload: { limits: { fileSize: imageSizeLimit }, abortOnLimit: true },
+  upload: { limits: { fileSize: filmSizeLimit }, abortOnLimit: true },
   graphQL: { disable: true },
   sharp,
 })

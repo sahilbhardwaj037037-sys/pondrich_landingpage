@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { safeHref } from '@/cms/engine/values'
+import { instagramVideo } from '../social'
+import { InstagramFilm } from './InstagramFilm'
 import { Block, Icon, imageField, mediaSrc, textField, type SiteProps } from './shared'
 
 function useVisibleFilms(rail: RefObject<HTMLDivElement | null>, enabled: boolean, version: string) {
@@ -25,6 +27,19 @@ function useVisibleFilms(rail: RefObject<HTMLDivElement | null>, enabled: boolea
   return ratios
 }
 
+type Film = NonNullable<SiteProps['content']['motion']['films']>[number]
+
+function playableFile(film: Film) {
+  if (film.sourceType === 'instagram') return
+  if (film.sourceType === 'upload') {
+    const video = film.videoFile
+    return typeof video === 'object' && video?.filename
+      ? `/api/film-files/file/${encodeURIComponent(video.filename)}`
+      : undefined
+  }
+  return safeHref(film.video)
+}
+
 export function Motion(props: SiteProps) {
   const { motion, identity } = props.content
   const rail = useRef<HTMLDivElement>(null)
@@ -32,19 +47,25 @@ export function Motion(props: SiteProps) {
   const [current, setCurrent] = useState<number | null>(null)
   const [manual, setManual] = useState<{ index: number; playing: boolean } | null>(null)
   const [sound, setSound] = useState<number | null>(null)
+  const [activeInstagram, setActiveInstagram] = useState<number | null>(null)
   const [failed, setFailed] = useState<number[]>([])
   const films = motion.films ?? []
   const ratios = useVisibleFilms(rail, !props.editing && Boolean(motion.visible),
-    films.map((film, index) => failed.includes(index) ? '' : film.video).join('|'))
+    films.map((film, index) => failed.includes(index) ? '' : playableFile(film) ?? film.instagramUrl).join('|'))
   const select = (site: SiteProps['content']) => site.motion
   const instagram = safeHref(identity.instagram)
 
+  const instagramVisible = activeInstagram !== null && (ratios[activeInstagram] ?? 0) >= 0.35
   const manualVisible = manual && (ratios[manual.index] ?? 0) >= 0.35
   const automatic = films.reduce<number | null>((best, film, index) => {
     const ratio = ratios[index] ?? 0
-    if (!safeHref(film.video) || failed.includes(index) || ratio < 0.65) return best
+    if (!playableFile(film) || failed.includes(index) || ratio < 0.65) return best
     return best === null || ratio > (ratios[best] ?? 0) ? index : best
   }, null)
+
+  useEffect(() => {
+    if (activeInstagram !== null && !instagramVisible) setActiveInstagram(null)
+  }, [activeInstagram, instagramVisible])
 
   useEffect(() => {
     if (manual && !manualVisible) setManual(null)
@@ -55,7 +76,7 @@ export function Motion(props: SiteProps) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     function syncPlayback() {
       const preferred = manualVisible ? (manual?.playing ? manual.index : null) : reduced.matches ? null : automatic
-      const target = document.hidden ? null : preferred
+      const target = document.hidden || instagramVisible ? null : preferred
       for (const [index, video] of videos.current) {
         if (index !== target) video.pause()
       }
@@ -76,11 +97,12 @@ export function Motion(props: SiteProps) {
       document.removeEventListener('visibilitychange', syncPlayback)
       reduced.removeEventListener('change', syncPlayback)
     }
-  }, [automatic, manual, manualVisible, props.editing, motion.visible])
+  }, [automatic, manual, manualVisible, instagramVisible, props.editing, motion.visible])
 
   function toggleFilm(index: number) {
     const video = videos.current.get(index)
     if (!video) return
+    setActiveInstagram(null)
     setManual({ index, playing: video.paused })
     if (video.paused) {
       for (const [otherIndex, other] of videos.current) if (otherIndex !== index) other.pause()
@@ -120,17 +142,20 @@ export function Motion(props: SiteProps) {
       <div className="film-rail" ref={rail} aria-label="Fashion films" tabIndex={films.length > 1 ? 0 : undefined}>
         {films.map((film, index) => {
           const selectFilm = (site: SiteProps['content']) => site.motion.films![index]
-          const src = safeHref(film.video)
+          const src = playableFile(film)
+          const reel = film.sourceType === 'instagram' ? instagramVideo(film.instagramUrl) : undefined
+          const poster = mediaSrc(film.poster)
           const external = safeHref(film.externalLink)
           const captions = safeHref(film.captions)
           const ready = src && !failed.includes(index)
           return <article className="film-card" key={film.id ?? index}>
-            <div className="film-frame" data-film={ready ? index : undefined}>
+            <div className="film-frame" data-film={ready || reel ? index : undefined}>
               {!props.editing && ready ? <>
                 <video ref={(video) => {
                   if (video) videos.current.set(index, video)
                   else videos.current.delete(index)
-                }} src={src} poster={mediaSrc(film.poster)} playsInline loop muted preload="none"
+                }} src={src} poster={poster} playsInline loop muted
+                  preload={!poster && (ratios[index] ?? 0) > 0 ? 'metadata' : 'none'}
                   aria-label={film.caption}
                   onPlay={() => setCurrent(index)} onPause={() => setCurrent((current) => current === index ? null : current)}
                   onError={() => setFailed((failed) => [...failed, index])}>
@@ -142,8 +167,11 @@ export function Motion(props: SiteProps) {
                   <button type="button" className="icon-button" aria-label={sound === index ? 'Mute film' : 'Unmute film'}
                     onClick={() => toggleSound(index)}><Icon name={sound === index ? 'sound' : 'muted'} /></button>
                 </div>
-              </> : imageField(props, 'Film poster', selectFilm, 'poster', { sizes: '360px' })}
-              {!props.editing && !ready && <span className="film-unavailable">Film unavailable</span>}
+              </> : !props.editing && reel ? <InstagramFilm key={reel} url={reel} caption={film.caption}
+                poster={film.poster} active={activeInstagram === index && instagramVisible}
+                activate={() => setActiveInstagram(index)} />
+                : imageField(props, 'Film poster', selectFilm, 'poster', { sizes: '360px' })}
+              {!props.editing && !ready && !reel && <span className="film-unavailable">Film unavailable</span>}
             </div>
             <div className="film-caption">
               <h3>{external && !props.editing ? <a href={external} target="_blank" rel="noreferrer">{film.caption}</a>
@@ -151,7 +179,9 @@ export function Motion(props: SiteProps) {
               {film.illustrative && <span>Motion study</span>}
             </div>
             {props.editing && <div className="editable-links">
-              {textField(props, 'Video file URL', selectFilm, 'video')}
+              {film.sourceType === 'upload' ? <span>Manage uploaded video in the dashboard.</span>
+                : film.sourceType === 'instagram' ? textField(props, 'Instagram video URL', selectFilm, 'instagramUrl')
+                : textField(props, 'Video file URL', selectFilm, 'video')}
               {textField(props, 'WebVTT captions URL', selectFilm, 'captions')}
               {textField(props, 'External film link', selectFilm, 'externalLink')}
             </div>}

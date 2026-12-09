@@ -35,21 +35,33 @@ Open **Website content** in Payload. Each tab controls a section of the landing 
 
 | Dashboard tab | What to edit |
 | --- | --- |
-| Brand and navigation | Name, tagline, logo, Instagram, verified WhatsApp number, navigation labels, brand colors, heading font and social preview metadata |
+| Brand and navigation | Name, tagline, logo, Instagram, verified WhatsApp number, channel visibility, message templates, navigation labels, brand colors, heading font and social preview metadata |
 | Campaign slideshow | Slide photographs, headings, button labels and URLs, and horizontal and vertical focal points from 0 to 100 |
 | Announcement strip | Scrolling messages |
-| Featured collection | Product names, categories, descriptions, details, main and additional photos, and the styling-concept notice |
+| Featured collection | Products, photos, optional product IDs and URLs, per-product ordering visibility, and the styling-concept notice |
 | Showroom and map | Showroom photo and copy, address, verified Google Maps directions URL, and optional Google Maps embed URL |
-| Pondrich in Motion | Film order, thumbnails, titles, direct video URLs, optional WebVTT captions, and links |
+| Pondrich in Motion | Film order, titles, device uploads, Instagram or direct video URLs, optional posters and WebVTT captions |
 | Footer | Complete landscape artwork, copy and contact text |
 
 For direct edits, open **Visual editor** from the dashboard or visit `/edit` after signing in. Click the text or photo to edit it, or open a section's settings to adjust its visibility and colors. Replace a photograph by uploading it with alternative text. The dashboard also lets you select an existing upload. Use the dashboard for list structure, brand settings and fields without an inline control.
 
 **Preview** applies your current edits and visibility settings. **Save draft** stores changes without publishing them. **Publish** makes them public. **Reset draft** copies the live version into the saved draft. The dashboard stores version history. Uploads and versions persist through application restarts when PostgreSQL and the upload directory persist.
 
-Enter only a verified international business number using digits and the country code. Enter a verified directions link and, when available, the `src` URL from Google Maps **Share → Embed a map**. When replacing temporary media with approved content, clear its illustration flag. Until then, the site labels the concept imagery and disables enquiries for concept products.
+Enter only a verified international business number using digits and the country code. Enter a verified directions link and, when available, the `src` URL from Google Maps **Share → Embed a map**. When replacing temporary media with approved content, clear its illustration flag. Ordering enquiries for concept products ask whether Pondrich carries something similar.
 
-Upload JPEG, PNG, WebP and AVIF images up to 5 MB to Media. Use an authorized, direct HTTPS MP4 or WebM URL for video replacement. A stable static URL or the brand's existing media host works. Recommended exports are 9:16, H.264 MP4 with fast start, and a matching poster. Add a WebVTT file for films with spoken content. Instagram profile and reel URLs belong in link fields.
+### Social ordering
+
+Under **Brand and navigation**, enter the official Instagram profile and the verified WhatsApp number, then set the channel switches and message templates. Put `{productName}` in each template. Optional `{productId}` and `{productUrl}` tokens can go on separate lines. Those lines disappear when a product has no corresponding value. Use **Featured collection** to configure these values or hide either action for a particular product.
+
+WhatsApp opens a [click-to-chat link](https://faq.whatsapp.com/5913398998672934) with the message filled in. Instagram copies the message for pasting and opens [Meta’s ig.me link](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/features/ig-me-links) on supported mobile browsers. Other browsers open the profile. The same profile remains available as a fallback. If clipboard access is denied, the enquiry text is available to copy manually.
+
+### Film sources
+
+Under **Pondrich in Motion**, open a film row and choose **Upload video** for a device file or **Instagram video URL** for a public, embeddable Reel or video post. Existing **Direct video URL** entries keep working. For device uploads choose MP4 (H.264 recommended) or WebM up to 50 MB. A 9:16 frame and MP4 fast start help mobile playback. Posters are optional for every source. To remove one, clear the poster relation from its row in the dashboard. For spoken content in uploaded or direct films, add a WebVTT captions URL.
+
+Instagram loads the [official embed](https://developers.facebook.com/documentation/instagram-platform/oembed) when a visitor taps **Load video**. **Open on Instagram** remains available when Instagram blocks or limits playback. Instagram controls the embedded interface and playback behavior. Native films keep the storefront’s muted autoplay and offscreen pause.
+
+Upload JPEG, PNG, WebP and AVIF images up to 5 MB to Media. Uploaded films use the same persistent media volume in its `films/` subdirectory. PostgreSQL stores the references, CMS settings and versions. Bundled demonstration films remain in `public/editorial/`.
 
 ## Prepare a deployment
 
@@ -63,7 +75,7 @@ npm run build
 npm start -- --hostname 0.0.0.0 --port 3002
 ```
 
-Run migrations once per release. Create the first administrator before opening a fresh deployment to visitors. Give the reverse proxy at least 6 MB of request capacity for image uploads. Back up the database and uploads together. The inherited setup uses local media storage for a single app instance. Multiple instances need shared storage that preserves the media access rules. Configure an email adapter if production administrators need password recovery. See the [developer guide](docs/DEVELOPER_GUIDE.md) for operational details.
+Run migrations once per release. Create the first administrator before opening a fresh deployment to visitors. Allow multipart request bodies of at least 55 MB at the reverse proxy for film uploads. Hosts with smaller body limits need a compatible upload backend or can use direct film URLs. Back up the database and uploads together. The inherited setup uses local media storage for a single app instance. Multiple instances need shared storage that preserves the media access rules. Configure an email adapter if production administrators need password recovery. See the [developer guide](docs/DEVELOPER_GUIDE.md) for operational details.
 
 ## Project structure
 

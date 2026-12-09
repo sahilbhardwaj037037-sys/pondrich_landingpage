@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Page() {
   const published = await publishedSite()
-  return published ? <SitePage content={published.content} /> : (
+  return published ? <SitePage content={published.content} origin={process.env.APP_URL} /> : (
     <main className="shell section-space"><h1>Pondrich Clothing</h1><p>Coming soon.</p></main>
   )
 }
