@@ -1,0 +1,50 @@
+import { fileURLToPath } from 'node:url'
+import { dirname, resolve } from 'node:path'
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { buildConfig } from 'payload'
+import sharp from 'sharp'
+import { createMedia } from './cms/engine/media'
+import { Users } from './cms/engine/users'
+import { imageSizeLimit } from './cms/engine/values'
+import { website } from './site/schema'
+
+const baseDir = dirname(fileURLToPath(import.meta.url))
+const appUrl = process.env.APP_URL
+const databaseURL = process.env.DATABASE_URL
+const secret = process.env.PAYLOAD_SECRET
+
+if (!secret || secret.length < 32) {
+  throw new Error('Set PAYLOAD_SECRET to a random secret at least 32 characters long.')
+}
+
+if (!appUrl || new URL(appUrl).origin !== appUrl) {
+  throw new Error('Set APP_URL to the exact browser origin, without a trailing slash.')
+}
+if (!databaseURL) throw new Error('Set DATABASE_URL to the PostgreSQL connection string.')
+
+export default buildConfig({
+  secret,
+  serverURL: appUrl,
+  csrf: [appUrl],
+  admin: {
+    user: Users.slug,
+    importMap: { baseDir },
+    components: { afterNavLinks: ['/editor/AdminNav#AdminNav'] },
+  },
+  collections: [
+    Users,
+    createMedia(async (req) => website.publishedMedia(await req.payload.findGlobal({
+      slug: website.slug, depth: 0, draft: false, overrideAccess: true, req,
+    }))),
+  ],
+  globals: [website.global],
+  db: postgresAdapter({
+    pool: { connectionString: databaseURL },
+    push: false,
+    migrationDir: resolve(baseDir, 'cms/migrations'),
+  }),
+  typescript: { outputFile: resolve(baseDir, 'payload-types.ts') },
+  upload: { limits: { fileSize: imageSizeLimit }, abortOnLimit: true },
+  graphQL: { disable: true },
+  sharp,
+})

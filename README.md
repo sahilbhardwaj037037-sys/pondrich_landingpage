@@ -1,0 +1,89 @@
+# Pondrich Clothing
+
+Pondrich is a mobile-first showroom site for the Samana menswear brand. It uses the [Hybrid CMS Starter](https://github.com/sahilbhardwaj037037-sys/hybrid-cms-starter) at commit `598a8dd` as its foundation, with a separate PostgreSQL database, media directory and Pondrich schema migration.
+
+## Run locally
+
+Use Node.js 24.22.3 or a compatible version from `package.json`, npm and PostgreSQL. The bundled Docker Compose service provides PostgreSQL on local port 55432. An existing PostgreSQL server also works with a new, empty Pondrich database and its own role.
+
+```sh
+npm ci
+cp .env.example .env
+chmod 600 .env
+openssl rand -hex 32
+openssl rand -hex 32
+```
+
+Set the first generated value as `PAYLOAD_SECRET`. For Compose, set the second as `POSTGRES_PASSWORD` and put the same database password in `DATABASE_URL`. If you use your own PostgreSQL server, set its connection URL and skip the Compose command. Keep `APP_URL` equal to the browser origin without a trailing slash.
+
+```sh
+docker compose up -d db
+npm run db:migrate
+npm run seed
+npm run dev -- --port 3002
+```
+
+- [Public presentation](http://localhost:3002/)
+- [Payload dashboard](http://localhost:3002/admin)
+- [Visual editor](http://localhost:3002/edit)
+
+The seed publishes the presentation once on an empty installation. Running it again preserves existing website content. Open the dashboard to create the first administrator on a fresh database.
+
+## Edit the website
+
+Open **Website content** in Payload. Each tab controls a section of the landing page. Use the dashboard to add, remove and reorder slides, announcements, products, gallery photographs and films within their lists. Keep between three and four slides and four and six feature products. The fixed section sequence follows the approved layout.
+
+| Dashboard tab | What to edit |
+| --- | --- |
+| Brand and navigation | Name, tagline, logo, Instagram, verified WhatsApp number, navigation labels, brand colors, heading font and social preview metadata |
+| Campaign slideshow | Slide photographs, headings, button labels and URLs, and horizontal and vertical focal points from 0 to 100 |
+| Announcement strip | Scrolling messages |
+| Featured collection | Product names, categories, descriptions, details, main and additional photos, and the styling-concept notice |
+| Showroom and map | Showroom photo and copy, address, verified Google Maps directions URL, and optional Google Maps embed URL |
+| Pondrich in Motion | Film order, thumbnails, titles, direct video URLs, optional WebVTT captions, and links |
+| Footer | Complete landscape artwork, copy and contact text |
+
+For direct edits, open **Visual editor** from the dashboard or visit `/edit` after signing in. Click the text or photo to edit it, or open a section's settings to adjust its visibility and colors. Replace a photograph by uploading it with alternative text. The dashboard also lets you select an existing upload. Use the dashboard for list structure, brand settings and fields without an inline control.
+
+**Preview** applies your current edits and visibility settings. **Save draft** stores changes without publishing them. **Publish** makes them public. **Reset draft** copies the live version into the saved draft. The dashboard stores version history. Uploads and versions persist through application restarts when PostgreSQL and the upload directory persist.
+
+Enter only a verified international business number using digits and the country code. Enter a verified directions link and, when available, the `src` URL from Google Maps **Share → Embed a map**. When replacing temporary media with approved content, clear its illustration flag. Until then, the site labels the concept imagery and disables enquiries for concept products.
+
+Upload JPEG, PNG, WebP and AVIF images up to 5 MB to Media. Use an authorized, direct HTTPS MP4 or WebM URL for video replacement. A stable static URL or the brand's existing media host works. Recommended exports are 9:16, H.264 MP4 with fast start, and a matching poster. Add a WebVTT file for films with spoken content. Instagram profile and reel URLs belong in link fields.
+
+## Prepare a deployment
+
+Use a Node.js host or container with PostgreSQL and a persistent, writable volume for `MEDIA_DIR`. The website, both editing interfaces and the media permission checks run in the same Next.js application. Set the production HTTPS origin as `APP_URL` and store the database credentials and Payload secret in the host's secret manager.
+
+```sh
+npm ci
+npm run db:migrate
+npm run seed
+npm run build
+npm start -- --hostname 0.0.0.0 --port 3002
+```
+
+Run migrations once per release. Create the first administrator before opening a fresh deployment to visitors. Give the reverse proxy at least 6 MB of request capacity for image uploads. Back up the database and uploads together. The inherited setup uses local media storage for a single app instance. Multiple instances need shared storage that preserves the media access rules. Configure an email adapter if production administrators need password recovery. See the [developer guide](docs/DEVELOPER_GUIDE.md) for operational details.
+
+## Project structure
+
+- `src/site/components/` contains the public and visual-editor section components.
+- `src/site/schema.ts` registers fields and settings through the starter's registry.
+- `src/cms/` contains the inherited authentication, draft and publication workflow, Pondrich migrations, and presentation seed.
+- `src/editor/` contains the inherited inline editing interface.
+- `assets/` preserves the supplied originals. `public/brand/` contains optimized brand artwork. `public/editorial/` contains the presentation media used by the seed.
+- `public/fonts/` contains Cormorant Garamond and DM Sans with their SIL Open Font License notices.
+
+## Temporary content and missing launch assets
+
+| Item | Presentation state |
+| --- | --- |
+| Brand artwork | Header and favicon use the supplied silver-to-taupe logo reference. The footer shows the complete supplied landscape emblem. |
+| Campaign and featured products | AI-generated concept photography. Replace the three campaign images and four sample products with approved brand photography and real collection details. |
+| Showroom photograph | AI-generated interior concept. Replace it with an actual Pondrich showroom photograph. |
+| Address and Google Maps | Samana, Punjab is shown from the brief. The street address, map pin and directions URL still need verification. |
+| WhatsApp and contact | The business number and any additional contact information still need verification. |
+| Motion | The three temporary silent portrait clips animate generated stills. Replace them and their posters with authorized Pondrich films. |
+| Instagram | Links to the official profile supplied in the brief. |
+
+The concept photography and motion studies were produced for this project. Product price, stock, shipping and transaction features are outside the presentation's scope.
