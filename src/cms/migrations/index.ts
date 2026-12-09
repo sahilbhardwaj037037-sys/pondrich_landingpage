@@ -1,5 +1,6 @@
 import * as migration_20261209_083302_pondrich_initial from './20261209_083302_pondrich_initial';
 import * as migration_20261209_093612_social_ordering_and_films from './20261209_093612_social_ordering_and_films';
+import * as migration_20261209_125735_product_media_gallery from './20261209_125735_product_media_gallery';
 
 export const migrations = [
   {
@@ -10,6 +11,11 @@ export const migrations = [
   {
     up: migration_20261209_093612_social_ordering_and_films.up,
     down: migration_20261209_093612_social_ordering_and_films.down,
-    name: '20261209_093612_social_ordering_and_films'
+    name: '20261209_093612_social_ordering_and_films',
+  },
+  {
+    up: migration_20261209_125735_product_media_gallery.up,
+    down: migration_20261209_125735_product_media_gallery.down,
+    name: '20261209_125735_product_media_gallery'
   },
 ];

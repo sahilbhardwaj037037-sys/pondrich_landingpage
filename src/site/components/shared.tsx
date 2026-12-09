@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import type { Editing, SectionStyle } from '@/editor/types'
-import type { Media } from '@/payload-types'
+import type { FilmFile, Media } from '@/payload-types'
 import type { SiteContent } from '../content'
 
 export type SiteProps = { content: SiteContent; editing?: Editing<SiteContent>; origin?: string }
@@ -21,6 +21,12 @@ export function textField<K extends string>(
 export function mediaSrc(image: ImageValue) {
   return typeof image === 'object' && image?.filename
     ? `/api/media/file/${encodeURIComponent(image.filename)}`
+    : undefined
+}
+
+export function filmFileSrc(video: FilmFile | number | null | undefined) {
+  return typeof video === 'object' && video?.filename
+    ? `/api/film-files/file/${encodeURIComponent(video.filename)}`
     : undefined
 }
 

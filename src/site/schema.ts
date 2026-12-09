@@ -77,12 +77,43 @@ const collection = registerComponent('collection', 'Featured collection', [
   {
     name: 'products', type: 'array', minRows: 4, maxRows: 6, required: true, fields: [
       plainText('name', 60), plainText('category', 48), plainText('description', 320, true),
-      optionalText('details', 300, true), photo(),
+      optionalText('details', 300, true),
+      { ...photo('image'), label: 'Primary cover image' },
       optionalText('productId', 60),
       optionalLink('productUrl', 'Optional public URL for this product, included in order messages.'),
       orderToggle('showWhatsApp', 'Show WhatsApp action for this product'),
       orderToggle('showInstagram', 'Show Instagram action for this product'),
-      { name: 'gallery', type: 'array', maxRows: 6, fields: [imageField()] },
+      {
+        name: 'gallery', label: 'Product media gallery', type: 'array', maxRows: 12,
+        admin: { description: 'Add and reorder image and video rows. Remove a row to take it out of this product.' },
+        fields: [
+          {
+            name: 'mediaType', type: 'select', defaultValue: 'image', options: [
+              { label: 'Image', value: 'image' }, { label: 'Video', value: 'video' },
+            ],
+            validate: (value: unknown, { siblingData }: { siblingData: Record<string, unknown> }) => {
+              if (value === 'video') return Boolean(siblingData.videoFile) || 'Choose or upload a product video.'
+              if (!value || value === 'image') return Boolean(siblingData.image) || 'Choose or upload a product image.'
+              return 'Choose Image or Video.'
+            },
+          },
+          {
+            ...photo(), admin: { condition: (_, siblingData) => siblingData.mediaType !== 'video' },
+          },
+          {
+            name: 'videoFile', type: 'upload', relationTo: 'film-files',
+            admin: {
+              description: 'Upload an MP4 or WebM up to 50 MB or select an uploaded film.',
+              condition: (_, siblingData) => siblingData.mediaType === 'video',
+              components: { afterInput: ['/editor/FilmPreview#FilmPreview'] },
+            },
+          },
+          {
+            ...photo('poster'), label: 'Video poster',
+            admin: { condition: (_, siblingData) => siblingData.mediaType === 'video' },
+          },
+        ],
+      },
       sample('Labels the product as a styling concept and asks about similar items in order messages.'),
     ],
   },

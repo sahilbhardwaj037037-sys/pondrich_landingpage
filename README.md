@@ -38,7 +38,7 @@ Open **Website content** in Payload. Each tab controls a section of the landing 
 | Brand and navigation | Name, tagline, logo, Instagram, verified WhatsApp number, channel visibility, message templates, navigation labels, brand colors, heading font and social preview metadata |
 | Campaign slideshow | Slide photographs, headings, button labels and URLs, and horizontal and vertical focal points from 0 to 100 |
 | Announcement strip | Scrolling messages |
-| Featured collection | Products, photos, optional product IDs and URLs, per-product ordering visibility, and the styling-concept notice |
+| Featured collection | Products, primary cover images, mixed image and video galleries, optional product IDs and URLs, per-product ordering visibility, and the styling-concept notice |
 | Showroom and map | Showroom photo and copy, address, verified Google Maps directions URL, and optional Google Maps embed URL |
 | Pondrich in Motion | Film order, titles, device uploads, Instagram or direct video URLs, optional posters and WebVTT captions |
 | Footer | Complete landscape artwork, copy and contact text |
@@ -55,13 +55,19 @@ Under **Brand and navigation**, enter the official Instagram profile and the ver
 
 WhatsApp opens a [click-to-chat link](https://faq.whatsapp.com/5913398998672934) with the message filled in. Instagram copies the message for pasting and opens [Meta’s ig.me link](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/features/ig-me-links) on supported mobile browsers. Other browsers open the profile. The same profile remains available as a fallback. If clipboard access is denied, the enquiry text is available to copy manually.
 
+### Product media galleries
+
+Open **Website content → Featured collection** and expand a product. Set **Primary cover image** for the card thumbnail. Add rows under **Product media gallery**, then select **Image** or **Video** for each row. Use Upload new or select a library file, then preview the image or play the selected video in the form before saving the product. Video posters are optional. Use the dashboard row controls to reorder and remove entries or choose a replacement file.
+
+Previously saved image rows and primary covers carry over automatically. Removing a row removes it from the collection. The original file remains in the library for older publication versions. Quick view opens at the cover when it is part of the gallery and loads each additional item only when selected.
+
 ### Film sources
 
 Under **Pondrich in Motion**, open a film row and choose **Upload video** for a device file or **Instagram video URL** for a public, embeddable Reel or video post. Existing **Direct video URL** entries keep working. For device uploads choose MP4 (H.264 recommended) or WebM up to 50 MB. A 9:16 frame and MP4 fast start help mobile playback. Posters are optional for every source. To remove one, clear the poster relation from its row in the dashboard. For spoken content in uploaded or direct films, add a WebVTT captions URL.
 
-Instagram loads the [official embed](https://developers.facebook.com/documentation/instagram-platform/oembed) when a visitor taps **Load video**. **Open on Instagram** remains available when Instagram blocks or limits playback. Instagram controls the embedded interface and playback behavior. Native films keep the storefront’s muted autoplay and offscreen pause.
+A custom poster fills the portrait card. When a poster is absent, Pondrich attempts the [official Instagram visual embed](https://developers.facebook.com/documentation/instagram-platform/oembed) as the card becomes visible. Visitors can also tap **Load preview**. Only one live preview is mounted. **Watch on Instagram** stays available, including for previews that fail or time out. Meta no longer provides standalone oEmbed thumbnails and controls which public posts can be embedded and whether they can play in the embed. Native films keep the storefront’s muted autoplay and offscreen pause.
 
-Upload JPEG, PNG, WebP and AVIF images up to 5 MB to Media. Uploaded films use the same persistent media volume in its `films/` subdirectory. PostgreSQL stores the references, CMS settings and versions. Bundled demonstration films remain in `public/editorial/`.
+Upload JPEG, PNG, WebP and AVIF images up to 5 MB to Media. Uploaded Motion and product videos use the same persistent media volume in its `films/` subdirectory. PostgreSQL stores the references, CMS settings and versions. Bundled demonstration films remain in `public/editorial/`.
 
 ## Prepare a deployment
 

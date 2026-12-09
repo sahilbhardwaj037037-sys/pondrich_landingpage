@@ -456,16 +456,33 @@ dialog::backdrop { background: rgb(27 22 18 / .62); }
 
 .instagram-film { position: absolute; inset: 3px; background: #342820; color: #fff8ee; }
 .instagram-film-poster { position: absolute; inset: 0; display: grid; place-items: center; }
-.instagram-film-poster > span {
-  display: grid; justify-items: center; gap: 10px; padding: 12px; text-align: center;
-  font-family: var(--heading-font); font-size: 1.6rem; line-height: 1.1;
-}
 .instagram-film-play { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); white-space: nowrap; }
 .instagram-film-link {
   position: absolute; inset: auto 8px 8px; min-height: 44px; display: flex; align-items: center; justify-content: center;
   gap: 8px; background: #221b17; color: #fff8ec; font-size: .78rem;
 }
-.instagram-film-link svg, .instagram-film-play svg { width: 17px; height: 17px; flex-shrink: 0; }
+.instagram-film-play svg { width: 17px; height: 17px; flex-shrink: 0; }
 .instagram-film-embed { position: absolute; inset: 0 0 60px; overflow: auto; background: var(--paper); color: var(--ink); }
 .instagram-film-embed .instagram-media { width: 100% !important; min-width: 0 !important; max-width: 100% !important; margin: 0 !important; }
 .instagram-film-embed blockquote a { display: inline-block; margin: 14px; text-decoration: underline; }
+
+.product-gallery { touch-action: pan-y; }
+.product-gallery video { width: 100%; height: 100%; object-fit: contain; background: #211b18; }
+.product-gallery.has-video .gallery-controls { bottom: auto; top: 9px; white-space: nowrap; }
+.product-video-play, .product-video-error {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  color: #fff8ee; background: #211b18; border: 1px solid #cab8a5;
+}
+.product-video-play { width: 52px; height: 52px; }
+.product-video-error { padding: 9px 13px; white-space: nowrap; }
+.instagram-film-brand {
+  display: grid; justify-items: center; gap: 8px; padding: 12px; text-align: center;
+  font: 1.9rem/.95 var(--heading-font); letter-spacing: .055em;
+}
+.instagram-film-brand small { font: 650 .72rem/1.4 var(--body-font); letter-spacing: .2em; text-transform: uppercase; }
+.instagram-film-embed[data-ready="false"] { visibility: hidden; }
+.instagram-film-embed iframe { width: 100% !important; max-width: 100% !important; }
+.instagram-preview-status {
+  position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%);
+  padding: 8px 12px; color: #fff8ee; background: #221b17; font-size: .75rem; white-space: nowrap;
+}

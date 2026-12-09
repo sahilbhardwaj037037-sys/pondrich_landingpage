@@ -3,16 +3,25 @@
 import { useRef, useState } from 'react'
 import { Block, Icon, Photo, imageField, textField, type SiteProps } from './shared'
 import { OrderActions } from './OrderActions'
+import { ProductGallery, productCover } from './ProductGallery'
 
 export function Collection(props: SiteProps) {
   const { collection, identity } = props.content
   const dialog = useRef<HTMLDialogElement>(null)
   const [selected, setSelected] = useState(0)
-  const [photo, setPhoto] = useState(0)
+  const [open, setOpen] = useState(false)
   const product = collection.products[selected]
-  const images = product ? [product.image, ...(product.gallery ?? []).map((item) => item.image)].filter(Boolean) : []
   const origin = props.origin ?? 'http://localhost:3002'
   const select = (site: SiteProps['content']) => site.collection
+
+  function pauseQuickView() {
+    dialog.current?.querySelector('video')?.pause()
+  }
+
+  function closeQuickView() {
+    pauseQuickView()
+    dialog.current?.close()
+  }
 
   return <Block id="collection" label="Featured collection" props={props} select={select} className="collection">
     <div className="shell section-space">
@@ -24,16 +33,16 @@ export function Collection(props: SiteProps) {
       <div className="product-grid">
         {collection.products.map((entry, index) => {
           const selectProduct = (site: SiteProps['content']) => site.collection.products[index]
-          const picture = imageField(props, `${entry.name} photo`, selectProduct, 'image', {
-            sizes: '(min-width: 1200px) 280px, (min-width: 900px) 23vw, 46vw',
-          })
+          const sizes = '(min-width: 1200px) 280px, (min-width: 900px) 23vw, 46vw'
+          const picture = props.editing ? imageField(props, `${entry.name} photo`, selectProduct, 'image', { sizes })
+            : <Photo image={productCover(entry)} sizes={sizes} />
           return <article key={entry.id ?? index} className="product-card">
             {props.editing ? <div className="product-photo">{picture}</div> :
               <button type="button" className="product-photo" aria-haspopup="dialog"
                 aria-label={`Quick view: ${entry.name}`}
                 onClick={() => {
                   setSelected(index)
-                  setPhoto(0)
+                  setOpen(true)
                   dialog.current?.showModal()
                 }}>
                 {picture}
@@ -54,20 +63,12 @@ export function Collection(props: SiteProps) {
       {(props.editing || (collection.illustrativeNote && collection.products.some((item) => item.illustrative))) &&
         <p className="demo-note">{textField(props, 'Concept photo note', select, 'illustrativeNote')}</p>}
     </div>
-    {!props.editing && <dialog className="product-dialog" ref={dialog} aria-labelledby="quick-view-title"
-      onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close() }}>
+    {!props.editing && <dialog className="product-dialog" ref={dialog} aria-labelledby="quick-view-title" onCancel={pauseQuickView} onClose={() => setOpen(false)}
+      onClick={(event) => { if (event.target === event.currentTarget) closeQuickView() }}>
       {product && <div className="quick-view" key={product.id ?? selected}>
         <button type="button" className="icon-button dialog-close" aria-label="Close quick view"
-          onClick={() => dialog.current?.close()}><Icon name="close" /></button>
-        <div className="quick-view-image"><Photo image={images[photo]} sizes="(min-width: 700px) 380px, 100vw" />
-          {images.length > 1 && <div className="gallery-controls">
-            <button className="icon-button" type="button" aria-label="Previous product photo"
-              onClick={() => setPhoto((photo + images.length - 1) % images.length)}><Icon name="prev" /></button>
-            <span aria-live="polite">{photo + 1} / {images.length}</span>
-            <button className="icon-button" type="button" aria-label="Next product photo"
-              onClick={() => setPhoto((photo + 1) % images.length)}><Icon name="next" /></button>
-          </div>}
-        </div>
+          onClick={closeQuickView}><Icon name="close" /></button>
+        {open && <ProductGallery product={product} />}
         <div className="quick-view-content">
           <p className="eyebrow">{product.category}</p>
           <h2 id="quick-view-title">{product.name}</h2>

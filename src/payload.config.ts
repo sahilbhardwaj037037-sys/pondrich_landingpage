@@ -40,9 +40,13 @@ export default buildConfig({
     createMedia(async (req) => website.publishedMedia(await publication(req))),
     createFilmFiles(async (req) => {
       const site = await publication(req)
-      if (site._status !== 'published' || !site.motion?.visible) return []
-      return (site.motion.films ?? []).flatMap((film) =>
-        film.sourceType === 'upload' && typeof film.videoFile === 'number' ? [film.videoFile] : [])
+      if (site._status !== 'published') return []
+      const motionFilms = site.motion?.visible ? (site.motion.films ?? []).flatMap((film) =>
+        film.sourceType === 'upload' && typeof film.videoFile === 'number' ? [film.videoFile] : []) : []
+      const productFilms = site.collection?.visible ? (site.collection.products ?? []).flatMap((product) =>
+        (product.gallery ?? []).flatMap((item) =>
+          item.mediaType === 'video' && typeof item.videoFile === 'number' ? [item.videoFile] : [])) : []
+      return [...new Set([...motionFilms, ...productFilms])]
     }),
   ],
   globals: [website.global],

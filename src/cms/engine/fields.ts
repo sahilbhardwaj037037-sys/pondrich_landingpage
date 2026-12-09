@@ -1,4 +1,4 @@
-import type { Field } from 'payload'
+import type { Field, UploadField } from 'payload'
 
 import { colorPattern, safeHref } from './values'
 
@@ -32,7 +32,7 @@ export const sectionSettings = (background: string, foreground: string): Field[]
   colorField('foreground', foreground),
 ]
 
-export const imageField = (name = 'image', required = true): Field => ({
+export const imageField = (name = 'image', required = true): UploadField => ({
   name,
   type: 'upload',
   relationTo: 'media',

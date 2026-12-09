@@ -529,9 +529,18 @@ export interface Website {
       productUrl?: string | null;
       showWhatsApp?: boolean | null;
       showInstagram?: boolean | null;
+      /**
+       * Add and reorder image and video rows. Remove a row to take it out of this product.
+       */
       gallery?:
         | {
-            image: number | Media;
+            mediaType?: ('image' | 'video') | null;
+            image?: (number | null) | Media;
+            /**
+             * Upload an MP4 or WebM up to 50 MB or select an uploaded film.
+             */
+            videoFile?: (number | null) | FilmFile;
+            poster?: (number | null) | Media;
             id?: string | null;
           }[]
         | null;
@@ -730,7 +739,10 @@ export interface WebsiteSelect<T extends boolean = true> {
               gallery?:
                 | T
                 | {
+                    mediaType?: T;
                     image?: T;
+                    videoFile?: T;
+                    poster?: T;
                     id?: T;
                   };
               illustrative?: T;
