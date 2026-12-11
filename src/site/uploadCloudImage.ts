@@ -17,16 +17,18 @@ export async function uploadCloudImage(form: FormData): Promise<{ image?: Media;
     return { error: 'Enter alternative text of up to 140 characters.' }
   }
   try {
+    // Supabase Storage rejects some Unicode filename characters, including narrow no-break spaces.
+    const filename = file.name.normalize('NFKD').replace(/\p{Mark}/gu, '').replace(/[^A-Za-z0-9._-]+/g, '-')
     const signed = await json(await fetch('/api/storage-s3-generate-signed-url', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ collectionSlug: 'media', filename: file.name, filesize: file.size, mimeType: file.type }),
+      body: JSON.stringify({ collectionSlug: 'media', filename, filesize: file.size, mimeType: file.type }),
     }), 'Image upload could not be authorized.')
     const uploaded = await fetch(signed.url, { method: 'PUT', body: file, headers: {
       'Content-Type': file.type,
       'If-None-Match': '*',
     } })
-    if (!uploaded.ok) throw new Error('Storage rejected the image upload.')
+    if (!uploaded.ok) throw new Error(`Storage rejected the image upload (HTTP ${uploaded.status}).`)
     const reference = new FormData()
     reference.set('_payload', JSON.stringify({ alt: alt.trim() }))
     reference.set('file', JSON.stringify({
