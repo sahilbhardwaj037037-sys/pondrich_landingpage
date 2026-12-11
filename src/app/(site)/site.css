@@ -329,6 +329,13 @@ dialog::backdrop { background: rgb(27 22 18 / .62); }
 .nav-unavailable { opacity: .52; }
 .mobile-nav svg { width: 20px; height: 20px; flex-shrink: 0; }
 
+@media (width < 900px) {
+  /* Move Netlify's injected frame above the mobile navigation and safe area. */
+  body:has(.mobile-nav) iframe#nl-badge-frame {
+    bottom: calc(var(--mobile-bar) + env(safe-area-inset-bottom) + 8px) !important;
+  }
+}
+
 .is-editing { padding-bottom: 0; }
 .is-editing .hero-edit-links, .editable-links { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px; overflow-wrap: anywhere; }
 .is-editing .hero-image { z-index: auto; }
