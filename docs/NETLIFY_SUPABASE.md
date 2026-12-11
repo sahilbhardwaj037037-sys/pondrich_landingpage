@@ -9,7 +9,7 @@ The application keeps Next.js, Payload authentication, the existing dashboard an
 1. Create or select a **Free** Supabase project and a **Free** Netlify team. Keep billing and auto-recharge off. Use the free Netlify subdomain.
 2. In Supabase, disable **Data API** and public Auth signups. The app uses direct PostgreSQL connections and Payload users. Its migrations enable row-level security on the CMS tables without anonymous/browser policies and revoke grants from `anon` and `authenticated`. The schema owner is the app's server-side database connection.
 3. In Supabase Storage, create a **private** bucket such as `pondrich-media`, set the project upload limit to 50 MB, enable S3 access, and create an S3 key for this dedicated project. Keep the bucket private and leave browser-role storage write policies unset. The app issues short-lived upload requests only to Payload administrators. Test a browser PUT from the exact Netlify origin before launch.
-4. Copy the Supabase **Session pooler** connection string from Connect. It works from IPv4 environments and supports the transactions used by Payload. Download the public root certificate under **Database Settings → SSL configuration** for verified TLS.
+4. Copy the Supabase **Transaction pooler** connection string from Connect for Netlify functions. It works from IPv4 environments and reuses database connections across serverless instances. Use the **Session pooler** connection string for `pg_dump` and `pg_restore`. Download the public root certificate under **Database Settings → SSL configuration** for verified TLS.
 5. In Netlify, import the Pondrich GitHub repository from `main` using the existing Next.js project type. Select a unique free site name such as `pondrich` if available. Netlify provides HTTPS. Disable branch deploys and Deploy Previews for this single-database setup.
 
 ## Private environment
@@ -19,7 +19,7 @@ The build and server need these variables in the Production context. On Netlify 
 | Variable | Value |
 | --- | --- |
 | `APP_URL` | Exact HTTPS Netlify origin without a trailing slash |
-| `DATABASE_URL` | Supabase session pooler PostgreSQL connection string with the encoded password and no SSL query parameters |
+| `DATABASE_URL` | Supabase transaction pooler PostgreSQL connection string on port 6543 with the encoded password and no SSL query parameters |
 | `DATABASE_CA_BASE64` | Base64-encoded contents of the Supabase root certificate. Run `openssl base64 -A -in prod-ca-2021.crt`. Payload uses it to verify the pooler's certificate and hostname. |
 | `PAYLOAD_SECRET` | An independent random secret of at least 32 characters |
 | `S3_ENDPOINT` | Supabase project S3 endpoint ending in `/storage/v1/s3` |
