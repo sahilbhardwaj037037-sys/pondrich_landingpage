@@ -10,7 +10,7 @@ The application keeps Next.js, Payload authentication, the existing dashboard an
 2. In Supabase, disable **Data API** and public Auth signups. The app uses direct PostgreSQL connections and Payload users. Its migrations enable row-level security on the CMS tables without anonymous/browser policies and revoke grants from `anon` and `authenticated`. The schema owner is the app's server-side database connection.
 3. In Supabase Storage, create a **private** bucket such as `pondrich-media`, set the project upload limit to 50 MB, enable S3 access, and create an S3 key for this dedicated project. Keep the bucket private and leave browser-role storage write policies unset. The app issues short-lived upload requests only to Payload administrators. Test a browser PUT from the exact Netlify origin before launch.
 4. Copy the Supabase **Transaction pooler** connection string from Connect for Netlify functions. It works from IPv4 environments and reuses database connections across serverless instances. Use the **Session pooler** connection string for `pg_dump` and `pg_restore`. Download the public root certificate under **Database Settings → SSL configuration** for verified TLS.
-5. In Netlify, import the Pondrich GitHub repository from `main` using the existing Next.js project type. Select a unique free site name such as `pondrich` if available. Netlify provides HTTPS. Disable branch deploys and Deploy Previews for this single-database setup.
+5. Use the existing `pond-rich-clothing` Netlify Free project. Its production release workflow runs from GitHub Actions on `main`. Keep production credentials out of branch deploys and deploy previews.
 
 ## Private environment
 
@@ -30,6 +30,10 @@ The build and server need these variables in the Production context. On Netlify 
 No variable in this table needs `NEXT_PUBLIC_`. Keep private values out of Git, chat, and screenshots. In the Netlify UI, set `AWS_LAMBDA_JS_RUNTIME` to `nodejs24.x` for a supported function runtime. The bundled `netlify.toml` uses Node 24.22.3 for builds and the production build runs migrations before Next builds. OpenNext owns the SSR routes, including `/admin`, `/edit`, and `/api`. Confirm the function runtime uses a Payload-supported Node release in the first build logs.
 
 For a manual deploy built outside Linux, install the Linux x64 glibc Sharp and libvips optional packages matching the lockfile alongside the local Sharp installation. Next.js traces both Linux packages into the Netlify function. Verify that the function ZIP contains the `.node` and `.so` binaries before publishing.
+
+## Automatic production releases
+
+The **Deploy Pondrich to Netlify** GitHub Actions workflow runs on pushes to `main` and supports re-running a production release from the Actions tab. The `pondrich-production` GitHub environment permits only the `main` branch. It supplies encrypted `NETLIFY_AUTH_TOKEN`, `DATABASE_URL`, `PAYLOAD_SECRET`, `S3_ACCESS_KEY_ID`, and `S3_SECRET_ACCESS_KEY`, plus the certificate and non-secret storage settings as environment variables. Use a dedicated Netlify token and replace the GitHub environment secret when it expires. The workflow builds with the existing production migration command, deploys to the existing Netlify project, and checks the homepage and CMS login page.
 
 ## Preserve and restore content before going live
 

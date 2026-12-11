@@ -1,0 +1,58 @@
+name: Deploy Pondrich to Netlify
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pondrich-netlify-production
+  cancel-in-progress: false
+
+jobs:
+  production:
+    if: github.repository == 'sahilbhardwaj037037-sys/pondrich_landingpage' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: pondrich-production
+      url: https://pond-rich-clothing.netlify.app
+    steps:
+      - name: Check out main
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Install dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/netlify-cli" --no-audit --no-fund netlify-cli@27.28.0
+      - name: Check TypeScript
+        run: npm run typecheck
+      - name: Deploy to Netlify Free
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: eb00d26a-1e2e-4357-9bd5-555de76267c7
+          APP_URL: https://pond-rich-clothing.netlify.app
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_CA_BASE64: ${{ vars.DATABASE_CA_BASE64 }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+          S3_REGION: ${{ vars.S3_REGION }}
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+          AWS_LAMBDA_JS_RUNTIME: nodejs24.x
+          PONDRICH_LOCK_REGISTRATION: 'true'
+        run: node scripts/deploy-netlify.mjs "$RUNNER_TEMP/netlify-cli/node_modules/netlify-cli/bin/run.js"
+      - name: Verify the public site and admin login
+        run: |
+          curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 20 --output /dev/null https://pond-rich-clothing.netlify.app/
+          curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 20 --output /dev/null https://pond-rich-clothing.netlify.app/admin/login
