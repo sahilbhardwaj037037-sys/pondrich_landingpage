@@ -24,7 +24,7 @@ Before the first Netlify build, set these variables for **Builds and Functions**
 | `S3_BUCKET` | Private bucket name |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Server-only S3 keys |
 
-No variable in this table needs `NEXT_PUBLIC_`. Keep private values out of Git, chat, and screenshots. The bundled `netlify.toml` uses Node 24.22.3 for builds and the production build runs migrations before Next builds. OpenNext owns the SSR routes, including `/admin`, `/edit`, and `/api`. Confirm the function runtime uses a Payload-supported Node release in the first build logs.
+No variable in this table needs `NEXT_PUBLIC_`. Keep private values out of Git, chat, and screenshots. In the Netlify UI, set `AWS_LAMBDA_JS_RUNTIME` to `nodejs24.x` for a supported function runtime. The bundled `netlify.toml` uses Node 24.22.3 for builds and the production build runs migrations before Next builds. OpenNext owns the SSR routes, including `/admin`, `/edit`, and `/api`. Confirm the function runtime uses a Payload-supported Node release in the first build logs.
 
 ## Preserve and restore content before going live
 
@@ -33,6 +33,8 @@ Export the source database with `pg_dump --format=custom --schema=public --no-ow
 Run `npm run db:media -- /path/to/extracted/uploads` first. It reports source bytes and rejects oversized files. Compare it with the **current** destination Storage quota and usage. Then run the same command with `--apply` using the production S3 variables in a private shell. The command preserves existing objects and verifies the uploaded content against the originals. It uses the same keys that the application resolves for old CMS records.
 
 Restore the dump to the new project's empty Payload tables **before triggering Netlify's first build**. Keep the destination's existing `public` schema and platform tables. Generate the archive's TOC with `pg_restore --list`, omit any entry that creates the `public` schema itself, and restore with that list via `pg_restore --use-list --no-owner --no-acl --single-transaction --exit-on-error` and the target connection. Do not use `--clean` on a hosted database. Then run `npm run db:migrate`. Verify the restored published record, drafts, products, and all expected image and video keys before connecting production traffic.
+
+For the approved reconstruction, set `PONDRICH_BOOTSTRAP_PRESENTATION=true` in the Netlify Production build environment. The build seeds an empty CMS with the bundled designs, the previously published WhatsApp and Maps details, and the three saved Instagram Reel links. The showroom uses the bundled concept photo and retains its concept label. The seed skips populated databases. Remove the flag after the first successful initialization.
 
 Only use `npm run seed` for an explicitly approved new presentation dataset. The source-controlled seed recreates the bundled demo, while an exported database and upload archive preserve later edits. If the recovered database has no administrator, enter `CMS_ADMIN_EMAIL` and `CMS_ADMIN_PASSWORD` in a private process environment and run `npm run admin:create` once. Use a password of at least 16 characters. Remove the temporary variables afterward. Production first-user registration is blocked over HTTP.
 

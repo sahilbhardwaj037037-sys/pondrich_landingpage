@@ -12,4 +12,4 @@
     Netlify-CDN-Cache-Control = "no-store"
 
 [context.production]
-  command = "npm run db:migrate && npm run build"
+  command = "npm run db:migrate && (if [ \"$PONDRICH_BOOTSTRAP_PRESENTATION\" = true ]; then npm run seed || exit 1; fi) && npm run build"

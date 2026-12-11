@@ -23,6 +23,32 @@ async function asset(path: string, alt: string) {
 
 const editorial = (name: string, alt: string) => asset(`editorial/${name}.webp`, alt)
 
+// This opt-in profile uses settings observed on the previous published site.
+const restorePresentation = process.env.PONDRICH_BOOTSTRAP_PRESENTATION === 'true'
+const recoveredShowroom = {
+  address: 'PONDRICH CLOTHING, 01, JL Jain Complex Rd, Samana, Punjab 147101',
+  directions: 'https://maps.app.goo.gl/6G87ijfvXASCqyg77',
+  mapPlaceholder: 'Open the showroom location in Google Maps',
+}
+
+async function initialFilms() {
+  const entries = [
+    { caption: 'In the Shadows', shortcode: 'DgmliOgh0DP', asset: 'film-shadow',
+      alt: 'Black and white study of a man in a dark overcoat' },
+    { caption: 'Light on Linen', shortcode: 'Dguc5eAh5i2', asset: 'film-light',
+      alt: 'Menswear study showing an ivory suit in sunlight' },
+    { caption: 'Form and Texture', shortcode: 'DgXBfmrg-0h', asset: 'film-form',
+      alt: 'Menswear study showing a dark knit and stone trousers' },
+  ]
+  return Promise.all(entries.map(async ({ caption, shortcode, asset, alt }) => {
+    if (restorePresentation) {
+      const url = `https://www.instagram.com/reel/${shortcode}/`
+      return { caption, sourceType: 'instagram' as const, instagramUrl: url, externalLink: url, illustrative: true }
+    }
+    return { caption, poster: await editorial(asset, alt), video: `/editorial/${asset}.mp4`, illustrative: true }
+  }))
+}
+
 async function seed() {
   const brandLogo = await asset('brand/pondrich-mark.webp', 'Pondrich Clothing stag emblem')
   const footerArtwork = await asset('brand/pondrich-landscape.webp', 'Pondrich Clothing landscape emblem with gold stag')
@@ -34,16 +60,17 @@ async function seed() {
   const polo = await editorial('polo', 'Styling concept for an oatmeal ribbed polo')
   const trousers = await editorial('trousers', 'Styling concept for charcoal pleated trousers')
   const showroom = await editorial('showroom', 'Concept interior for a menswear boutique with stone and timber')
-  const shadow = await editorial('film-shadow', 'Black and white study of a man in a dark overcoat')
-  const light = await editorial('film-light', 'Menswear study showing an ivory suit in sunlight')
-  const form = await editorial('film-form', 'Menswear study showing a dark knit and stone trousers')
+  const films = await initialFilms()
   const cta = { cta: 'Explore Collection', href: '#collection', illustrative: true }
   const concept = { illustrative: true }
 
   await payload.updateGlobal({
     slug: website.slug,
     data: {
-      identity: { ...brandDefaults, logo: brandLogo, socialImage: suede },
+      identity: {
+        ...brandDefaults, logo: brandLogo, socialImage: suede,
+        ...(restorePresentation ? { whatsapp: '918699613773' } : {}),
+      },
       hero: { slides: [
         { eyebrow: 'Pondrich Clothing · Samana', heading: 'Quality Matters.', subtitle: 'Elevate your everyday style.',
           image: suede, focalX: 77, focalY: 8, ...cta },
@@ -74,17 +101,13 @@ async function seed() {
         eyebrow: 'Visit us in Samana', heading: 'The Pondrich Experience',
         description: 'Experience Pondrich in person. Explore the menswear collection and find pieces that feel right on you.',
         image: showroom, locality: 'Samana, Punjab', mapPlaceholder: 'Exact showroom pin coming soon',
-        directionLabel: 'Get Directions', ...concept,
+        directionLabel: 'Get Directions', ...concept, ...(restorePresentation ? recoveredShowroom : {}),
       },
       motion: {
         eyebrow: 'Fashion films', heading: 'Pondrich in Motion',
         description: 'Three studies in light, texture and silhouette.',
         instagramLabel: 'Explore on Instagram',
-        films: [
-          { caption: 'In the Shadows', poster: shadow, video: '/editorial/film-shadow.mp4', ...concept },
-          { caption: 'Light on Linen', poster: light, video: '/editorial/film-light.mp4', ...concept },
-          { caption: 'Form and Texture', poster: form, video: '/editorial/film-form.mp4', ...concept },
-        ],
+        films,
       },
       footer: {
         artwork: footerArtwork, caption: 'Pondrich Clothing', copyright: '© 2026 Pondrich Clothing.',
