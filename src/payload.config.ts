@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { buildConfig, type PayloadRequest } from 'payload'
 import sharp from 'sharp'
+import { cloudStorage } from './cms/engine/cloudStorage'
 import { createMedia } from './cms/engine/media'
 import { Users } from './cms/engine/users'
 import { createFilmFiles, filmSizeLimit } from './cms/engine/filmFiles'
@@ -50,8 +51,9 @@ export default buildConfig({
     }),
   ],
   globals: [website.global],
+  plugins: [cloudStorage()],
   db: postgresAdapter({
-    pool: { connectionString: databaseURL },
+    pool: { connectionString: databaseURL, ...(process.env.NETLIFY === 'true' ? { max: 3 } : {}) },
     push: false,
     migrationDir: resolve(baseDir, 'cms/migrations'),
   }),

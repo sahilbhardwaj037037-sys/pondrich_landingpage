@@ -71,6 +71,8 @@ Upload JPEG, PNG, WebP and AVIF images up to 5 MB to Media. Uploaded Motion and 
 
 ## Prepare a deployment
 
+For the hosted setup, use the [Netlify Free and Supabase Free deployment guide](docs/NETLIFY_SUPABASE.md). It covers environment variables, backup, restoration, private storage and production verification. The live URL and admin URL can be recorded here after the first verified release.
+
 Use a Node.js host or container with PostgreSQL and a persistent, writable volume for `MEDIA_DIR`. The website, both editing interfaces and the media permission checks run in the same Next.js application. Set the production HTTPS origin as `APP_URL` and store the database credentials and Payload secret in the host's secret manager.
 
 ```sh

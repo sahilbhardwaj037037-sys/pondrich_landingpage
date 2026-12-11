@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { cloudStorageEnabled } from '@/cms/engine/cloudStorage'
 import { readEditor } from '@/cms/content'
 import { website } from '@/site/schema'
 import { VisualSite } from '@/site/VisualSite'
@@ -21,5 +22,5 @@ export default async function Page() {
       <p>Add content in <Link href={dashboardHref}>the Payload dashboard</Link> or run the starter seed.</p>
     </main>
   }
-  return <VisualSite initial={editor.snapshot} dashboardHref={dashboardHref} />
+  return <VisualSite initial={editor.snapshot} dashboardHref={dashboardHref} cloudUploads={cloudStorageEnabled} />
 }

@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": "^22.23.5 || ^24.22.3 || >=26.13.1" },
+  "engines": {
+    "node": "^22.23.5 || ^24.22.3 || >=26.13.1"
+  },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
@@ -12,11 +14,15 @@
     "db:migrate": "payload migrate",
     "db:migration": "payload migrate:create",
     "generate": "payload generate:types && payload generate:importmap",
-    "seed": "payload run src/cms/seed.ts"
+    "seed": "payload run src/cms/seed.ts",
+    "admin:create": "payload run src/cms/createAdmin.ts",
+    "db:media": "node scripts/migrate-media.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1189.0",
     "@payloadcms/db-postgres": "3.94.2",
     "@payloadcms/next": "3.94.2",
+    "@payloadcms/storage-s3": "3.94.2",
     "graphql": "^16.11.0",
     "next": "16.5.1",
     "payload": "3.94.2",
