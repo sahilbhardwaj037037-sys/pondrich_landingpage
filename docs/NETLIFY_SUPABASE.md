@@ -1,5 +1,7 @@
 # Deploy Pondrich on Netlify and Supabase
 
+Production runs at [Pondrich Clothing](https://pond-rich-clothing.netlify.app), with the [Payload dashboard](https://pond-rich-clothing.netlify.app/admin) and [visual editor](https://pond-rich-clothing.netlify.app/edit).
+
 The application keeps Next.js, Payload authentication, the existing dashboard and visual editor, and all website versions. Netlify runs the OpenNext deployment. Supabase provides PostgreSQL and a private S3-compatible media bucket. There is no separate backend or browser-facing database key.
 
 ## Prepare the Free projects
@@ -7,17 +9,18 @@ The application keeps Next.js, Payload authentication, the existing dashboard an
 1. Create or select a **Free** Supabase project and a **Free** Netlify team. Keep billing and auto-recharge off. Use the free Netlify subdomain.
 2. In Supabase, disable **Data API** and public Auth signups. The app uses direct PostgreSQL connections and Payload users. Its migrations enable row-level security on the CMS tables without anonymous/browser policies and revoke grants from `anon` and `authenticated`. The schema owner is the app's server-side database connection.
 3. In Supabase Storage, create a **private** bucket such as `pondrich-media`, set the project upload limit to 50 MB, enable S3 access, and create an S3 key for this dedicated project. Keep the bucket private and leave browser-role storage write policies unset. The app issues short-lived upload requests only to Payload administrators. Test a browser PUT from the exact Netlify origin before launch.
-4. Copy the Supabase **Session pooler** connection string from Connect. It works from IPv4 environments and supports the transactions used by Payload. Use TLS and do not disable certificate verification.
+4. Copy the Supabase **Session pooler** connection string from Connect. It works from IPv4 environments and supports the transactions used by Payload. Download the public root certificate under **Database Settings → SSL configuration** for verified TLS.
 5. In Netlify, import the Pondrich GitHub repository from `main` using the existing Next.js project type. Select a unique free site name such as `pondrich` if available. Netlify provides HTTPS. Disable branch deploys and Deploy Previews for this single-database setup.
 
 ## Private environment
 
-Before the first Netlify build, set these variables for **Builds and Functions** in the Production context.
+The build and server need these variables in the Production context. On Netlify Free, a CLI deploy can read build settings from a private local environment and use deploy-level secrets for the deployed functions. Set sensitive values using the CLI's masked `--secret-env` option for each deploy. Keep them out of terminal history and build logs. Project-level scope selection is available on paid plans.
 
 | Variable | Value |
 | --- | --- |
 | `APP_URL` | Exact HTTPS Netlify origin without a trailing slash |
-| `DATABASE_URL` | Supabase session pooler PostgreSQL connection string with password and TLS |
+| `DATABASE_URL` | Supabase session pooler PostgreSQL connection string with the encoded password and no SSL query parameters |
+| `DATABASE_CA_BASE64` | Base64-encoded contents of the Supabase root certificate. Run `openssl base64 -A -in prod-ca-2021.crt`. Payload uses it to verify the pooler's certificate and hostname. |
 | `PAYLOAD_SECRET` | An independent random secret of at least 32 characters |
 | `S3_ENDPOINT` | Supabase project S3 endpoint ending in `/storage/v1/s3` |
 | `S3_REGION` | Region shown under Supabase S3 connection details |
@@ -25,6 +28,8 @@ Before the first Netlify build, set these variables for **Builds and Functions**
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Server-only S3 keys |
 
 No variable in this table needs `NEXT_PUBLIC_`. Keep private values out of Git, chat, and screenshots. In the Netlify UI, set `AWS_LAMBDA_JS_RUNTIME` to `nodejs24.x` for a supported function runtime. The bundled `netlify.toml` uses Node 24.22.3 for builds and the production build runs migrations before Next builds. OpenNext owns the SSR routes, including `/admin`, `/edit`, and `/api`. Confirm the function runtime uses a Payload-supported Node release in the first build logs.
+
+For a manual deploy built outside Linux, install the Linux x64 glibc Sharp and libvips optional packages matching the lockfile alongside the local Sharp installation. Next.js traces both Linux packages into the Netlify function. Verify that the function ZIP contains the `.node` and `.so` binaries before publishing.
 
 ## Preserve and restore content before going live
 

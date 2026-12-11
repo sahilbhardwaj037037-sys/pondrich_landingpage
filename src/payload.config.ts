@@ -12,6 +12,7 @@ import { website } from './site/schema'
 const baseDir = dirname(fileURLToPath(import.meta.url))
 const appUrl = process.env.APP_URL
 const databaseURL = process.env.DATABASE_URL
+const databaseCA = process.env.DATABASE_CA_BASE64
 const secret = process.env.PAYLOAD_SECRET
 
 if (!secret || secret.length < 32) {
@@ -22,6 +23,9 @@ if (!appUrl || new URL(appUrl).origin !== appUrl) {
   throw new Error('Set APP_URL to the exact browser origin, without a trailing slash.')
 }
 if (!databaseURL) throw new Error('Set DATABASE_URL to the PostgreSQL connection string.')
+if (databaseCA && [...new URL(databaseURL).searchParams.keys()].some((key) => key.startsWith('ssl'))) {
+  throw new Error('Remove SSL query parameters from DATABASE_URL when DATABASE_CA_BASE64 is set.')
+}
 
 function publication(req: PayloadRequest) {
   return req.payload.findGlobal({ slug: website.slug, depth: 0, draft: false, overrideAccess: true, req })
@@ -53,7 +57,11 @@ export default buildConfig({
   globals: [website.global],
   plugins: [cloudStorage()],
   db: postgresAdapter({
-    pool: { connectionString: databaseURL, ...(process.env.NETLIFY === 'true' ? { max: 3 } : {}) },
+    pool: {
+      connectionString: databaseURL,
+      ...(databaseCA ? { ssl: { ca: Buffer.from(databaseCA, 'base64'), rejectUnauthorized: true } } : {}),
+      ...(process.env.NETLIFY === 'true' ? { max: 3 } : {}),
+    },
     push: false,
     migrationDir: resolve(baseDir, 'cms/migrations'),
   }),
